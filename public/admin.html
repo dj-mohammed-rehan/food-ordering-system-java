@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belagavi Kitchen Direct | Admin End</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FBF8F1;
+      --card: #FFFFFF;
+      --foreground: #161C1A;
+      --muted-foreground: #5C6660;
+      --border: #D9DED3;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header & Navigation -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-md bg-emerald-700 flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-[var(--foreground)] tracking-tight">Belagavi Kitchen Direct</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Catalog Management, Pending Orders and Order History</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="refreshAll()" class="px-3 py-1.5 border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-slate-100 rounded-md text-xs font-medium">
+            Refresh
+          </button>
+          <button type="button" onclick="resetSession()" class="px-3 py-1.5 border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-slate-100 rounded-md text-xs font-medium">
+            Reset Session
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap border-t border-[var(--border)] mt-4 pt-3 gap-2" aria-label="Main Navigation">
+        <a href="/user" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 text-[var(--muted-foreground)] hover:bg-slate-100 hover:text-[var(--foreground)]">
+          <span>User End</span>
+        </a>
+        <a href="/agents" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 text-[var(--muted-foreground)] hover:bg-slate-100 hover:text-[var(--foreground)]">
+          <span>Agents Appointment End</span>
+        </a>
+        <a href="/admin" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 bg-[var(--foreground)] text-[var(--background)]">
+          <span>Admin End</span>
+          <span id="badgeHistoryCount" class="px-1.5 py-0.5 rounded text-xs bg-emerald-700 text-white hidden">0</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="toastNotification" role="status" aria-live="polite" class="hidden p-3 rounded-md border text-xs flex items-center justify-between">
+      <span id="toastMsg" class="font-medium"></span>
+      <button type="button" onclick="hideToast()" class="text-xs px-1.5 py-0.5 opacity-75 hover:opacity-100">Dismiss</button>
+    </div>
+
+    <!-- Main Admin Portal -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left 6 Cols: Menu Catalog BST Management -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 space-y-4">
+          <div class="border-b border-[var(--border)] pb-3">
+            <h2 class="font-bold text-sm text-[var(--foreground)]">Catalog Management</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Add new items to the menu catalog (Binary Search Tree by Item ID).</p>
+          </div>
+
+          <form onsubmit="adminAddDish(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="adminItemId" class="block text-xs font-semibold mb-1">Item ID</label>
+                <input type="number" id="adminItemId" min="1" placeholder="e.g. 108" required class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+              </div>
+              <div>
+                <label for="adminItemPrice" class="block text-xs font-semibold mb-1">Price (Rs.)</label>
+                <input type="number" step="0.50" min="1" id="adminItemPrice" placeholder="e.g. 120.00" required class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="adminItemName" class="block text-xs font-semibold mb-1">Dish Name</label>
+                <input type="text" id="adminItemName" placeholder="e.g. Mysore Pak" required class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+              </div>
+              <div>
+                <label for="adminItemCat" class="block text-xs font-semibold mb-1">Category</label>
+                <input type="text" id="adminItemCat" placeholder="e.g. Desserts" required class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-md">
+              Add Item to Catalog
+            </button>
+          </form>
+
+          <div class="border-t border-[var(--border)] pt-3">
+            <h3 class="text-xs font-semibold text-[var(--muted-foreground)] mb-2">Active Catalog Items (Inorder)</h3>
+            <div id="adminBstList" class="space-y-1.5 max-h-[300px] overflow-y-auto text-xs">
+              <p class="text-xs text-[var(--muted-foreground)]">Loading catalog...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 6 Cols: Pending Queue + Order History (DLL) -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div>
+              <h2 class="font-bold text-sm text-[var(--foreground)]">Pending Orders</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Priority queue (min-heap). An order can be cancelled until it is dispatched to a rider.</p>
+            </div>
+            <span id="badgePendingCount" class="px-1.5 py-0.5 rounded text-xs bg-amber-700 text-white hidden">0</span>
+          </div>
+
+          <div id="adminPendingList" class="space-y-2 min-h-[80px] max-h-[260px] overflow-y-auto">
+            <p class="text-[var(--muted-foreground)] text-xs text-center py-6">Loading pending orders...</p>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="font-bold text-sm text-[var(--foreground)]">Order History</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Delivered, cancelled and rejected orders, stored in a Doubly Linked List.</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="loadHistory(false)" id="btnAdminHistFwd" class="px-2.5 py-1 text-xs rounded-md font-medium bg-[var(--foreground)] text-[var(--background)]">
+                Oldest First
+              </button>
+              <button type="button" onclick="loadHistory(true)" id="btnAdminHistRev" class="px-2.5 py-1 text-xs rounded-md font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                Newest First
+              </button>
+            </div>
+          </div>
+
+          <div id="adminHistoryList" class="space-y-2.5 min-h-[200px] max-h-[420px] overflow-y-auto">
+            <p class="text-[var(--muted-foreground)] text-xs text-center py-12">Loading history...</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-md px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+      <div>
+        <span class="font-semibold text-[var(--foreground)]">Belagavi Kitchen Direct</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/privacy" class="hover:text-[var(--foreground)] underline underline-offset-2">Privacy Policy</a>
+        <a href="/terms" class="hover:text-[var(--foreground)] underline underline-offset-2">Terms and Conditions</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    let historyReverse = false;
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById("toastNotification");
+      const msgBox = document.getElementById("toastMsg");
+      msgBox.textContent = msg;
+      toast.className = `p-3 rounded-md border text-xs flex items-center justify-between ${
+        isSuccess
+          ? "bg-emerald-500/10 border-emerald-700/40 text-emerald-700"
+          : "bg-red-500/10 border-red-700/40 text-red-700"
+      }`;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById("toastNotification").classList.add("hidden");
+    }
+
+    async function loadCatalog() {
+      const res = await fetch("/api/menu");
+      const data = await res.json();
+      const items = data.items || [];
+      const container = document.getElementById("adminBstList");
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Catalog is empty.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(m => `
+        <div class="flex justify-between items-center p-2 rounded-md border border-[var(--border)] bg-[var(--background)]">
+          <div class="flex items-center gap-2">
+            <span class="mono font-semibold text-[var(--foreground)]">#${m.id}</span>
+            <span class="font-medium text-[var(--foreground)]">${escapeHtml(m.name)}</span>
+            <span class="text-xs text-[var(--muted-foreground)]">(${escapeHtml(m.category)})</span>
+          </div>
+          <span class="mono text-[var(--foreground)] font-semibold">Rs. ${Number(m.price).toFixed(2)}</span>
+        </div>
+      `).join("");
+    }
+
+    async function adminAddDish(event) {
+      event.preventDefault();
+      const id = parseInt(document.getElementById("adminItemId").value, 10);
+      const name = document.getElementById("adminItemName").value.trim();
+      const cat = document.getElementById("adminItemCat").value.trim();
+      const price = parseFloat(document.getElementById("adminItemPrice").value);
+
+      const res = await fetch("/api/menu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id, name: name, category: cat, price: price })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Could not add dish.", false);
+        return;
+      }
+
+      document.getElementById("adminItemId").value = "";
+      document.getElementById("adminItemName").value = "";
+      document.getElementById("adminItemCat").value = "";
+      document.getElementById("adminItemPrice").value = "";
+      showToast(data.message, true);
+      await loadCatalog();
+    }
+
+    async function loadHistory(reverse = false) {
+      historyReverse = reverse;
+      const btnFwd = document.getElementById("btnAdminHistFwd");
+      const btnRev = document.getElementById("btnAdminHistRev");
+
+      if (reverse) {
+        btnRev.className = "px-2.5 py-1 text-xs rounded-md font-medium bg-[var(--foreground)] text-[var(--background)]";
+        btnFwd.className = "px-2.5 py-1 text-xs rounded-md font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      } else {
+        btnFwd.className = "px-2.5 py-1 text-xs rounded-md font-medium bg-[var(--foreground)] text-[var(--background)]";
+        btnRev.className = "px-2.5 py-1 text-xs rounded-md font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      }
+
+      const res = await fetch(`/api/admin/history?reverse=${reverse ? 1 : 0}`);
+      const data = await res.json();
+      const list = data.orders || [];
+      const container = document.getElementById("adminHistoryList");
+      const badge = document.getElementById("badgeHistoryCount");
+
+      if (list.length > 0) {
+        badge.textContent = list.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-[var(--muted-foreground)] text-xs text-center py-12">No delivered, cancelled or rejected orders recorded yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(o => {
+        const isCancelled = o.status === "CANCELLED";
+        const isRejected = o.status === "REJECTED";
+        let note = "";
+        if (isCancelled && o.cancelled_by) {
+          note = ` | Cancelled by <strong class="text-[var(--foreground)]">${escapeHtml(o.cancelled_by)}</strong>`;
+        } else if (isRejected) {
+          note = ` | Rejected by <strong class="text-[var(--foreground)]">${escapeHtml(o.last_rejected_by)}</strong>, returned to the queue`;
+        } else if (o.rejection_count > 0) {
+          note = ` | Rejected ${o.rejection_count}x, last by <strong class="text-[var(--foreground)]">${escapeHtml(o.last_rejected_by)}</strong>`;
+        }
+        const label = isCancelled ? "CANCELLED" : (isRejected ? "REJECTED" : "DELIVERED");
+        const labelStyle = isCancelled ? "text-red-700" : (isRejected ? "text-amber-700" : "text-emerald-700");
+        return `
+        <div class="p-3 border border-[var(--border)] rounded-md bg-[var(--background)] text-xs flex justify-between items-start gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-[var(--foreground)]">#${o.order_id}</span>
+              <span class="px-1.5 py-0.5 rounded text-xs font-semibold ${o.is_vip ? "bg-amber-700 text-white" : "bg-slate-200 text-slate-900"}">${o.is_vip ? "EXPRESS" : "STANDARD"}</span>
+              <span class="font-medium text-[var(--foreground)]">${escapeHtml(o.customer_name)}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">
+              Partner: <strong class="text-[var(--foreground)]">${escapeHtml(o.assigned_agent_name)}</strong> | Address: <span class="text-[var(--foreground)]">${escapeHtml(o.delivery_address)}</span> | Distance: ${o.delivery_dist_km} km${note}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono font-bold text-[var(--foreground)] ${isCancelled ? "line-through opacity-60" : ""}">Rs. ${Number(o.total_amount).toFixed(2)}</div>
+            <span class="text-xs font-semibold ${labelStyle}">${label}</span>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    async function loadPending() {
+      const res = await fetch("/api/agents/state");
+      const data = await res.json();
+      const list = data.pending || [];
+      const container = document.getElementById("adminPendingList");
+      const badge = document.getElementById("badgePendingCount");
+
+      if (list.length > 0) {
+        badge.textContent = list.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-[var(--muted-foreground)] text-xs text-center py-6">No pending orders in the queue.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(o => `
+        <div class="p-3 border border-[var(--border)] rounded-md bg-[var(--background)] text-xs flex justify-between items-start gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-[var(--foreground)]">#${o.order_id}</span>
+              <span class="px-1.5 py-0.5 rounded text-xs font-semibold ${o.is_vip ? "bg-amber-700 text-white" : "bg-slate-200 text-slate-900"}">${o.is_vip ? "EXPRESS" : "STANDARD"}</span>
+              <span class="font-medium text-[var(--foreground)]">${escapeHtml(o.customer_name)}</span>
+              ${o.rejection_count > 0 ? `<span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-red-500/15 text-red-700">Returned by ${escapeHtml(o.last_rejected_by)}</span>` : ''}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">
+              Address: <span class="text-[var(--foreground)]">${escapeHtml(o.delivery_address)}</span> | Total: <span class="mono text-[var(--foreground)]">Rs. ${Number(o.total_amount).toFixed(2)}</span> | Priority: ${o.priority_score}
+            </div>
+          </div>
+          <button type="button" onclick="adminCancelOrder(${o.order_id})" class="shrink-0 px-2.5 py-1 text-xs font-semibold rounded-md border border-red-700 text-red-700 hover:bg-red-700 hover:text-white">
+            Cancel
+          </button>
+        </div>
+      `).join("");
+    }
+
+    async function adminCancelOrder(orderId) {
+      if (!confirm(`Cancel order #${orderId}? This cannot be undone.`)) return;
+
+      const res = await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId, cancelled_by: "admin" })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Could not cancel this order.", false);
+        await refreshAll();
+        return;
+      }
+
+      showToast(data.message, true);
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      await loadCatalog();
+      await loadPending();
+      await loadHistory(historyReverse);
+    }
+
+    async function resetSession() {
+      await fetch("/api/reset", { method: "POST" });
+      await refreshAll();
+      showToast("Session reset.", true);
+    }
+
+    window.onload = refreshAll;
+  </script>
+<style id="deck-theme">
+    html, body { background-color: #FBF8F1 !important; color: #161C1A !important; }
+    body { font-family: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif !important; }
+    .mono { font-family: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: normal !important; }
+    h1, h2, h3 { letter-spacing: -0.01em; }
+
+    .border { border-color: #D9DED3 !important; }
+    .border-t { border-top-color: #D9DED3 !important; }
+    .border-b { border-bottom-color: #D9DED3 !important; }
+    .border-l { border-left-color: #D9DED3 !important; }
+    .border-r { border-right-color: #D9DED3 !important; }
+
+    .bg-emerald-700 { background-color: #0F5845 !important; }
+    .bg-emerald-800 { background-color: #14302A !important; }
+    .bg-emerald-500 { background-color: #2F6B57 !important; }
+    .bg-emerald-600 { background-color: #136B53 !important; }
+    .border-emerald-700 { border-color: #0F5845 !important; }
+    .text-emerald-700 { color: #0F5845 !important; }
+    .text-emerald-800 { color: #14302A !important; }
+
+    .bg-slate-50 { background-color: #FBF8F1 !important; }
+    .bg-slate-100 { background-color: #F1EFE4 !important; }
+    .bg-slate-200 { background-color: #E4E6DC !important; }
+    .bg-white { background-color: #FFFFFF !important; }
+    .text-slate-900 { color: #161C1A !important; }
+    .text-slate-800 { color: #1D2422 !important; }
+    .text-slate-700 { color: #3A423E !important; }
+    .text-slate-600 { color: #5C6660 !important; }
+    .text-slate-500 { color: #5C6660 !important; }
+    .text-slate-400 { color: #8A948D !important; }
+    .border-slate-200 { border-color: #D9DED3 !important; }
+    .border-slate-300 { border-color: #D9DED3 !important; }
+
+    .bg-amber-500 { background-color: #A98445 !important; }
+    .bg-amber-700 { background-color: #8C6A34 !important; }
+    .text-amber-700 { color: #8C6A34 !important; }
+    .text-amber-800 { color: #6E5329 !important; }
+    .border-amber-700 { border-color: #8C6A34 !important; }
+
+    .bg-red-500 { background-color: #9C3D33 !important; }
+    .bg-red-700 { background-color: #8A3529 !important; }
+    .bg-red-800 { background-color: #6F2A20 !important; }
+    .text-red-700 { color: #8A3529 !important; }
+    .border-red-700 { border-color: #9C3D33 !important; }
+
+    .hover\:bg-emerald-800:hover { background-color: #14302A !important; }
+    .hover\:bg-red-700:hover { background-color: #8A3529 !important; }
+    .hover\:bg-red-800:hover { background-color: #6F2A20 !important; }
+    .hover\:bg-slate-100:hover { background-color: #F1EFE4 !important; }
+    .focus\:border-emerald-700:focus { border-color: #0F5845 !important; }
+
+    .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, .shadow-inner { box-shadow: none !important; }
+    [class*="bg-gradient"] { background-image: none !important; }
+    .rounded-sm { border-radius: 3px !important; }
+    .rounded, .rounded-md { border-radius: 4px !important; }
+    .rounded-lg { border-radius: 5px !important; }
+    .rounded-xl { border-radius: 6px !important; }
+    .rounded-2xl { border-radius: 8px !important; }
+    button.rounded-full { border-radius: 4px !important; }
+    [class*="bg-[var(--foreground)]"] { background-color: #0F5845 !important; }
+    .bg-emerald-500\/5 { background-color: rgba(15, 88, 69, 0.05) !important; }
+    .bg-emerald-500\/10 { background-color: rgba(15, 88, 69, 0.08) !important; }
+    .bg-emerald-500\/15 { background-color: rgba(15, 88, 69, 0.12) !important; }
+    .bg-red-500\/10 { background-color: rgba(156, 61, 51, 0.08) !important; }
+    .bg-red-500\/15 { background-color: rgba(156, 61, 51, 0.12) !important; }
+    .bg-amber-500\/15 { background-color: rgba(140, 106, 52, 0.12) !important; }
+    .border-emerald-700\/40 { border-color: rgba(15, 88, 69, 0.40) !important; }
+    .border-red-700\/40 { border-color: rgba(156, 61, 51, 0.40) !important; }
+    .divide-y > * + * { border-top-color: #D9DED3 !important; }
+    #badgePendingCount, #badgeCartCount { flex: none; align-self: flex-start; }
+  </style>
+</body>
+</html>

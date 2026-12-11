@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belagavi Kitchen Direct</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FBF8F1;
+      --card: #FFFFFF;
+      --foreground: #161C1A;
+      --muted-foreground: #5C6660;
+      --border: #D9DED3;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header & Navigation -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-md bg-emerald-700 flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-[var(--foreground)] tracking-tight">Belagavi Kitchen Direct</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Customer Ordering and Order Tracking</p>
+          </div>
+        </div>
+
+        
+
+      <nav class="flex flex-wrap border-t border-[var(--border)] mt-4 pt-3 gap-2" aria-label="Main Navigation">
+        <a href="/user" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 bg-[var(--foreground)] text-[var(--background)]">
+          <span>User Panel</span>
+          <span id="badgeCartCount" class="px-1.5 py-0.5 rounded text-xs bg-emerald-700 text-white hidden">0</span>
+        </a>
+        <a href="/agents" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 text-[var(--muted-foreground)] hover:bg-slate-100 hover:text-[var(--foreground)]">
+          <span>Rider Panel</span>
+        </a>
+        <a href="/admin" class="px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 text-[var(--muted-foreground)] hover:bg-slate-100 hover:text-[var(--foreground)]">
+          <span>Admin Panel</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="toastNotification" role="status" aria-live="polite" class="hidden p-3 rounded-md border text-xs flex items-center justify-between">
+      <span id="toastMsg" class="font-medium"></span>
+      <button type="button" onclick="hideToast()" class="text-xs px-1.5 py-0.5 opacity-75 hover:opacity-100">Dismiss</button>
+    </div>
+
+    <!-- Main User Portal -->
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Left 2 Cols: Menu & Order Tracking -->
+      <div class="lg:col-span-2 space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-sm text-[var(--foreground)]">Menu</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Select dishes to add to your order.</p>
+            </div>
+            <div>
+              <label for="menuFilter" class="sr-only">Filter menu</label>
+              <input type="text" id="menuFilter" oninput="renderMenu()" placeholder="Filter by dish or category..." class="w-full sm:w-56 px-3 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+            </div>
+          </div>
+
+          <div id="userMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <p class="text-xs text-[var(--muted-foreground)]">Loading menu from C backend...</p>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5">
+          <div class="mb-3">
+            <h2 class="font-bold text-sm text-[var(--foreground)]">Track Order</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Enter your Order ID to view live preparation and delivery status.</p>
+          </div>
+          <div class="flex gap-2">
+            <label for="userTrackInput" class="sr-only">Order ID</label>
+            <input type="number" id="userTrackInput" placeholder="Order ID (e.g. 1001)" class="flex-1 px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+            <button type="button" onclick="trackOrderCustomer()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-md">
+              Check Status
+            </button>
+          </div>
+          <div id="userTrackResult" class="mt-3 p-3 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] min-h-[60px]">
+            Enter an Order ID above to view its status.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 1 Col: Cart & Checkout -->
+      <div class="space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <h2 class="font-bold text-sm text-[var(--foreground)]">Current Cart</h2>
+            <button type="button" onclick="undoCart()" id="btnUserUndo" disabled class="px-2.5 py-1 text-xs border border-[var(--border)] rounded-md text-[var(--muted-foreground)] opacity-50 cursor-not-allowed hover:bg-slate-100">
+              Undo Last Item
+            </button>
+          </div>
+
+          <div id="userCartItems" class="space-y-2 min-h-[100px] max-h-[220px] overflow-y-auto">
+            <p class="text-[var(--muted-foreground)] text-xs text-center py-6">No items in cart.</p>
+          </div>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-1.5 text-xs">
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>Items Subtotal</span>
+              <span id="userCartSubtotal" class="mono text-[var(--foreground)]">Rs. 0.00</span>
+            </div>
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>Express Priority Handling</span>
+              <span id="userCartVipFee" class="mono text-[var(--foreground)]">Rs. 0.00</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold border-t border-[var(--border)] pt-2">
+              <span>Total</span>
+              <span id="userCartGrandTotal" class="mono text-[var(--foreground)]">Rs. 0.00</span>
+            </div>
+          </div>
+
+          <form onsubmit="placeOrder(event)" class="border-t border-[var(--border)] pt-4 space-y-3">
+            <div>
+              <label for="userCustName" class="block text-xs font-semibold mb-1 text-[var(--foreground)]">Full Name</label>
+              <input type="text" id="userCustName" required placeholder="Enter your full name" class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+            </div>
+
+            <div>
+              <label for="userAddress" class="block text-xs font-semibold mb-1 text-[var(--foreground)]">Delivery Address</label>
+              <input type="text" id="userAddress" required placeholder="House/Flat no., street, area, landmark" class="w-full px-3 py-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-md focus:outline-none focus:border-emerald-700">
+            </div>
+
+            <div class="p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="userVipToggle" onchange="updateCartTotals()" class="mt-0.5 rounded border-[var(--border)]">
+                <div>
+                  <span class="text-xs font-semibold text-[var(--foreground)] block">Express Priority Dispatch (+Rs. 30.00)</span>
+                  <span class="text-xs text-[var(--muted-foreground)] block">Places your order ahead of standard queue items.</span>
+                </div>
+              </label>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-md">
+              Place Order
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-md px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+      <div>
+        <span class="font-semibold text-[var(--foreground)]">Belagavi Kitchen Direct</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/privacy" class="hover:text-[var(--foreground)] underline underline-offset-2">Privacy Policy</a>
+        <a href="/terms" class="hover:text-[var(--foreground)] underline underline-offset-2">Terms and Conditions</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    let menuItems = [];
+    let currentSubtotal = 0;
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById("toastNotification");
+      const msgBox = document.getElementById("toastMsg");
+      msgBox.textContent = msg;
+      toast.className = `p-3 rounded-md border text-xs flex items-center justify-between ${
+        isSuccess
+          ? "bg-emerald-500/10 border-emerald-700/40 text-emerald-700"
+          : "bg-red-500/10 border-red-700/40 text-red-700"
+      }`;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById("toastNotification").classList.add("hidden");
+    }
+
+    async function loadMenu() {
+      const res = await fetch("/api/menu");
+      const data = await res.json();
+      menuItems = data.items || [];
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("menuFilter").value.trim().toLowerCase();
+      const grid = document.getElementById("userMenuGrid");
+      const filtered = menuItems.filter(m =>
+        m.name.toLowerCase().includes(q) ||
+        m.category.toLowerCase().includes(q) ||
+        String(m.id).includes(q)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-2 text-xs text-[var(--muted-foreground)] text-center py-6">No matching items found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] flex justify-between items-center gap-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-xs text-[var(--foreground)]">${escapeHtml(item.name)}</span>
+              <span class="mono text-xs text-[var(--muted-foreground)]">#${item.id}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(item.category)}</div>
+            <div class="mono text-xs font-semibold text-[var(--foreground)] mt-1">Rs. ${Number(item.price).toFixed(2)}</div>
+          </div>
+          <button type="button" onclick="addToCart(${item.id})" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md text-xs font-medium shrink-0">
+            Add
+          </button>
+        </div>
+      `).join("");
+    }
+
+    async function loadCart() {
+      const res = await fetch("/api/cart");
+      const data = await res.json();
+      const container = document.getElementById("userCartItems");
+      const btnUndo = document.getElementById("btnUserUndo");
+      const badge = document.getElementById("badgeCartCount");
+
+      currentSubtotal = data.subtotal || 0;
+      const totalCount = data.total_count || 0;
+
+      if (totalCount > 0) {
+        badge.textContent = totalCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (data.can_undo) {
+        btnUndo.disabled = false;
+        btnUndo.classList.remove("opacity-50", "cursor-not-allowed");
+      } else {
+        btnUndo.disabled = true;
+        btnUndo.classList.add("opacity-50", "cursor-not-allowed");
+      }
+
+      if (!data.items || data.items.length === 0) {
+        container.innerHTML = `<p class="text-[var(--muted-foreground)] text-xs text-center py-6">No items in cart.</p>`;
+      } else {
+        container.innerHTML = data.items.map(item => `
+          <div class="flex justify-between items-center py-1.5 border-b border-[var(--border)] last:border-0 text-xs">
+            <div>
+              <div class="font-medium text-[var(--foreground)]">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Rs. ${Number(item.unit_price).toFixed(2)} x ${item.quantity}</div>
+            </div>
+            <div class="mono text-[var(--foreground)] font-semibold">Rs. ${(item.unit_price * item.quantity).toFixed(2)}</div>
+          </div>
+        `).join("");
+      }
+
+      updateCartTotals();
+    }
+
+    function updateCartTotals() {
+      const isVip = document.getElementById("userVipToggle").checked;
+      const vipFee = isVip ? 30.00 : 0.00;
+      const grandTotal = currentSubtotal + vipFee;
+
+      document.getElementById("userCartSubtotal").textContent = `Rs. ${currentSubtotal.toFixed(2)}`;
+      document.getElementById("userCartVipFee").textContent = `Rs. ${vipFee.toFixed(2)}`;
+      document.getElementById("userCartGrandTotal").textContent = `Rs. ${grandTotal.toFixed(2)}`;
+    }
+
+    async function addToCart(id) {
+      const res = await fetch("/api/cart/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id, quantity: 1 })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast(data.message, true);
+        await loadCart();
+      } else {
+        showToast(data.error || "Could not add item.", false);
+      }
+    }
+
+    async function undoCart() {
+      const res = await fetch("/api/cart/undo", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        showToast(data.message, true);
+        await loadCart();
+      } else {
+        showToast(data.error || "Nothing to undo.", false);
+      }
+    }
+
+    async function placeOrder(event) {
+      event.preventDefault();
+      const cname = document.getElementById("userCustName").value.trim();
+      const addr = document.getElementById("userAddress").value.trim();
+      const isVip = document.getElementById("userVipToggle").checked;
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: cname,
+          delivery_address: addr,
+          is_vip: isVip
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Failed to place order.", false);
+        return;
+      }
+
+      showToast(`Order #${data.order.order_id} placed.`, true);
+      document.getElementById("userTrackInput").value = data.order.order_id;
+      await loadCart();
+      await trackOrderCustomer();
+    }
+
+    async function trackOrderCustomer() {
+      const oid = document.getElementById("userTrackInput").value.trim();
+      const box = document.getElementById("userTrackResult");
+      if (!oid) {
+        box.innerHTML = `<span class="text-red-700 font-semibold">Enter a valid numeric Order ID.</span>`;
+        return;
+      }
+
+      const res = await fetch(`/api/orders/track?id=${encodeURIComponent(oid)}`);
+      const data = await res.json();
+      if (!data.ok) {
+        box.innerHTML = `<span class="text-red-700 font-semibold">${escapeHtml(data.error || "Order not found.")}</span>`;
+        return;
+      }
+
+      const ord = data.order;
+      let statusLabel = "QUEUED";
+      let statusStyle = "bg-slate-200 text-slate-900";
+      if (ord.status === "OUT_FOR_DELIVERY") {
+        statusLabel = "OUT FOR DELIVERY";
+        statusStyle = "bg-amber-700 text-white";
+      } else if (ord.status === "DELIVERED") {
+        statusLabel = "DELIVERED";
+        statusStyle = "bg-emerald-700 text-white";
+      } else if (ord.status === "CANCELLED") {
+        statusLabel = "CANCELLED";
+        statusStyle = "bg-red-700 text-white";
+      }
+
+      const itemsSummary = (ord.items || []).map(i => `${i.quantity} x ${escapeHtml(i.name)}`).join(", ");
+
+      box.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span class="font-bold text-sm text-[var(--foreground)]">Order #${ord.order_id}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold ${statusStyle}">${statusLabel}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div><span class="text-[var(--muted-foreground)]">Customer:</span> <span class="font-medium text-[var(--foreground)]">${escapeHtml(ord.customer_name)}</span></div>
+            <div><span class="text-[var(--muted-foreground)]">Tier:</span> <span class="font-medium text-[var(--foreground)]">${ord.is_vip ? "Express Priority" : "Standard"}</span></div>
+            <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">Address:</span> <span class="font-medium text-[var(--foreground)]">${escapeHtml(ord.delivery_address)}</span></div>
+            <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">Items:</span> <span class="font-medium text-[var(--foreground)]">${itemsSummary}</span></div>
+            <div><span class="text-[var(--muted-foreground)]">Delivery Partner:</span> <span class="font-medium text-[var(--foreground)]">${escapeHtml(ord.assigned_agent_name)}</span></div>
+            <div><span class="text-[var(--muted-foreground)]">Total Bill:</span> <span class="mono font-bold text-[var(--foreground)]">Rs. ${Number(ord.total_amount).toFixed(2)}</span></div>
+          </div>
+          ${ord.status === "QUEUED" ? `
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+            <button type="button" onclick="cancelOrderCustomer(${ord.order_id})" class="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-md">
+              Cancel Order
+            </button>
+            <span class="text-xs text-[var(--muted-foreground)]">You can cancel until a delivery partner picks the order up.</span>
+            ${ord.rejection_count > 0 ? `<span class="text-xs font-semibold text-amber-700">A delivery partner returned this order; it is back in the queue for another rider.</span>` : ""}
+          </div>` : ""}
+          ${ord.status === "CANCELLED" ? `
+          <div class="pt-2 border-t border-[var(--border)] text-xs font-semibold text-red-700">
+            This order was cancelled${ord.cancelled_by ? ` by ${escapeHtml(ord.cancelled_by)}` : ""}.
+          </div>` : ""}
+        </div>
+      `;
+    }
+
+    async function cancelOrderCustomer(orderId) {
+      if (!confirm(`Cancel order #${orderId}? This cannot be undone.`)) return;
+
+      const res = await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId, cancelled_by: "customer" })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Could not cancel this order.", false);
+        await trackOrderCustomer();
+        return;
+      }
+
+      showToast(data.message, true);
+      document.getElementById("userTrackInput").value = orderId;
+      await trackOrderCustomer();
+    }
+
+    async function resetSession() {
+      await fetch("/api/reset", { method: "POST" });
+      document.getElementById("userCustName").value = "";
+      document.getElementById("userAddress").value = "";
+      document.getElementById("userVipToggle").checked = false;
+      document.getElementById("userTrackInput").value = "";
+      document.getElementById("userTrackResult").innerHTML = "Enter an Order ID above to view its status.";
+      await loadMenu();
+      await loadCart();
+      showToast("Session reset.", true);
+    }
+
+    window.onload = async () => {
+      await loadMenu();
+      await loadCart();
+    };
+  </script>
+<style id="deck-theme">
+    html, body { background-color: #FBF8F1 !important; color: #161C1A !important; }
+    body { font-family: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif !important; }
+    .mono { font-family: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: normal !important; }
+    h1, h2, h3 { letter-spacing: -0.01em; }
+
+    .border { border-color: #D9DED3 !important; }
+    .border-t { border-top-color: #D9DED3 !important; }
+    .border-b { border-bottom-color: #D9DED3 !important; }
+    .border-l { border-left-color: #D9DED3 !important; }
+    .border-r { border-right-color: #D9DED3 !important; }
+
+    .bg-emerald-700 { background-color: #0F5845 !important; }
+    .bg-emerald-800 { background-color: #14302A !important; }
+    .bg-emerald-500 { background-color: #2F6B57 !important; }
+    .bg-emerald-600 { background-color: #136B53 !important; }
+    .border-emerald-700 { border-color: #0F5845 !important; }
+    .text-emerald-700 { color: #0F5845 !important; }
+    .text-emerald-800 { color: #14302A !important; }
+
+    .bg-slate-50 { background-color: #FBF8F1 !important; }
+    .bg-slate-100 { background-color: #F1EFE4 !important; }
+    .bg-slate-200 { background-color: #E4E6DC !important; }
+    .bg-white { background-color: #FFFFFF !important; }
+    .text-slate-900 { color: #161C1A !important; }
+    .text-slate-800 { color: #1D2422 !important; }
+    .text-slate-700 { color: #3A423E !important; }
+    .text-slate-600 { color: #5C6660 !important; }
+    .text-slate-500 { color: #5C6660 !important; }
+    .text-slate-400 { color: #8A948D !important; }
+    .border-slate-200 { border-color: #D9DED3 !important; }
+    .border-slate-300 { border-color: #D9DED3 !important; }
+
+    .bg-amber-500 { background-color: #A98445 !important; }
+    .bg-amber-700 { background-color: #8C6A34 !important; }
+    .text-amber-700 { color: #8C6A34 !important; }
+    .text-amber-800 { color: #6E5329 !important; }
+    .border-amber-700 { border-color: #8C6A34 !important; }
+
+    .bg-red-500 { background-color: #9C3D33 !important; }
+    .bg-red-700 { background-color: #8A3529 !important; }
+    .bg-red-800 { background-color: #6F2A20 !important; }
+    .text-red-700 { color: #8A3529 !important; }
+    .border-red-700 { border-color: #9C3D33 !important; }
+
+    .hover\:bg-emerald-800:hover { background-color: #14302A !important; }
+    .hover\:bg-red-700:hover { background-color: #8A3529 !important; }
+    .hover\:bg-red-800:hover { background-color: #6F2A20 !important; }
+    .hover\:bg-slate-100:hover { background-color: #F1EFE4 !important; }
+    .focus\:border-emerald-700:focus { border-color: #0F5845 !important; }
+
+    .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, .shadow-inner { box-shadow: none !important; }
+    [class*="bg-gradient"] { background-image: none !important; }
+    .rounded-sm { border-radius: 3px !important; }
+    .rounded, .rounded-md { border-radius: 4px !important; }
+    .rounded-lg { border-radius: 5px !important; }
+    .rounded-xl { border-radius: 6px !important; }
+    .rounded-2xl { border-radius: 8px !important; }
+    button.rounded-full { border-radius: 4px !important; }
+    [class*="bg-[var(--foreground)]"] { background-color: #0F5845 !important; }
+    .bg-emerald-500\/5 { background-color: rgba(15, 88, 69, 0.05) !important; }
+    .bg-emerald-500\/10 { background-color: rgba(15, 88, 69, 0.08) !important; }
+    .bg-emerald-500\/15 { background-color: rgba(15, 88, 69, 0.12) !important; }
+    .bg-red-500\/10 { background-color: rgba(156, 61, 51, 0.08) !important; }
+    .bg-red-500\/15 { background-color: rgba(156, 61, 51, 0.12) !important; }
+    .bg-amber-500\/15 { background-color: rgba(140, 106, 52, 0.12) !important; }
+    .border-emerald-700\/40 { border-color: rgba(15, 88, 69, 0.40) !important; }
+    .border-red-700\/40 { border-color: rgba(156, 61, 51, 0.40) !important; }
+    .divide-y > * + * { border-top-color: #D9DED3 !important; }
+  </style>
+</body>
+</html>
